@@ -1,21 +1,21 @@
-# Configurações locais
+#não vou dar push num .env
 .env
 .env.*
 !.env.example
 *.local.js
 
-# Preferências pessoais do VS Code
+#nao
 /.vscode/*
 !/.vscode/launch.json
 !/.vscode/extensions.json
 
-# Arquivos temporários e de diagnóstico
+#temp
 *.log
 *.tmp
 .DS_Store
 Thumbs.db
 Desktop.ini
 
-# Dados baixados para testar a importação de GTFS
+#dados testes
 /gtfs*.zip
 /Pelopidas-site/gtfs*.zip

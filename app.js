@@ -1,5 +1,3 @@
-const portable =
-  location.protocol === 'file:' ? '<!doctype html>' + document.documentElement.outerHTML : '';
 const $ = (id) => document.getElementById(id);
 const searchInput = $('q');
 const searchResults = $('results');
@@ -133,27 +131,8 @@ function selectLine() {
 }
 
 async function shareLine() {
-  if (location.protocol === 'file:') {
-    try {
-      const file = new File([portable], 'Mapa-Pelopidas.html', { type: 'text/html' });
-      if (navigator.canShare?.({ files: [file] })) {
-        await navigator.share({
-          files: [file],
-          title: 'Mapa do Pelópidas',
-          text: 'Simulação independente • Linha ' + selectedLine.id,
-        });
-        return;
-      }
-    } catch (error) {
-      if (error.name === 'AbortError') return;
-    }
-    alert(
-      `Envie o arquivo Mapa-Pelopidas.html como documento. Quem receber pode abrir no navegador e buscar a linha ${selectedLine.id}.`,
-    );
-    return;
-  }
-
-  const url = location.href.split('#')[0] + '#' + selectedLine.id + '-' + mapMode;
+  const site = location.protocol === 'file:' ? 'https://neupinho.github.io/PELOPIDAS/' : location.href;
+  const url = site.split('#')[0] + '#' + selectedLine.id + '-' + mapMode;
   try {
     if (navigator.share) {
       await navigator.share({
