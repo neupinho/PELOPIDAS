@@ -1,5 +1,5 @@
 const Base = (() => {
-  const cartoBasemapsKey = 'cb1_5s12_1_e046ea5aa7097eb239e93d14';
+  let cartoBasemapsKey = '';
   const towns = [
     ['IGARASSU', -7.832, -34.915],
     ['ABREU E LIMA', -7.911, -34.907],
@@ -49,11 +49,12 @@ const Base = (() => {
     generation = 0;
   function init() {
     const e = $('baseLayer');
+    const online = ['http:', 'https:'].includes(location.protocol);
+    const cartoOption = e.querySelector('[value="auto"]');
+    cartoOption.hidden = cartoOption.disabled = true;
     // Arquivos locais não enviam o Referer exigido pelo OpenStreetMap.
-    if (!['http:', 'https:'].includes(location.protocol)) {
-      e.querySelector('[value="osm"]').disabled = true;
-      if (e.value === 'osm') e.value = 'auto';
-    }
+    e.querySelector('[value="osm"]').disabled = !online;
+    e.value = online ? 'osm' : 'local';
     layer = e.value;
     e.onchange = () => {
       layer = e.value;
@@ -61,6 +62,18 @@ const Base = (() => {
       $('tiles').innerHTML = '';
       MapView.draw();
     };
+    if (location.protocol === 'file:') {
+      const config = document.createElement('script');
+      config.onload = () => {
+        cartoBasemapsKey = window.cartoBasemapsKey?.trim() || '';
+        if (!cartoBasemapsKey) return;
+        cartoOption.hidden = cartoOption.disabled = false;
+        e.value = 'auto';
+        e.onchange();
+      };
+      config.src = 'config.local.js';
+      document.head.append(config);
+    }
   }
   function paint(s, left, top, w, h, z) {
     const map = $('fallback'),
@@ -146,11 +159,6 @@ const Base = (() => {
     img.onerror = () => {
       if (objectUrl) URL.revokeObjectURL(objectUrl);
       if (gen !== generation || !img.isConnected) return;
-      if (objectUrl) {
-        objectUrl = null;
-        img.src = carto;
-        return;
-      }
       img.hidden = true;
       img.dataset.ok = '0';
       refresh();
@@ -162,7 +170,7 @@ const Base = (() => {
         if (gen !== generation || !img.isConnected) return;
         if (response.status === 403 || response.status === 429) {
           const selector = $('baseLayer');
-          selector.value = 'auto';
+          selector.value = 'local';
           selector.onchange();
           return;
         }
@@ -174,10 +182,12 @@ const Base = (() => {
           return;
         }
       } catch {
-        // Em caso de falha de rede, tente a camada CARTO.
+        // A rede GTFS já está desenhada sob as imagens de ruas.
       }
+      if (gen === generation && img.isConnected) img.onerror();
+      return;
     }
-    if (gen === generation && img.isConnected) img.src = carto;
+    if (cartoBasemapsKey && gen === generation && img.isConnected) img.src = carto;
   }
   function refresh() {
     if (layer === 'local') return;
