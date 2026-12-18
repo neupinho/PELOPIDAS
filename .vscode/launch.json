@@ -1,0 +1,21 @@
+{
+  "version": "0.2.0",
+  "configurations": [
+    {
+      "name": "Pelópidas - Edge",
+      "type": "msedge",
+      "request": "launch",
+      "file": "${workspaceFolder}/Pelopidas-site/index.html",
+      "webRoot": "${workspaceFolder}/Pelopidas-site",
+      "userDataDir": "${env:TEMP}/pelopidas-vscode-edge"
+    },
+    {
+      "name": "Pelópidas - Chrome",
+      "type": "chrome",
+      "request": "launch",
+      "file": "${workspaceFolder}/Pelopidas-site/index.html",
+      "webRoot": "${workspaceFolder}/Pelopidas-site",
+      "userDataDir": "${env:TEMP}/pelopidas-vscode-chrome"
+    }
+  ]
+}

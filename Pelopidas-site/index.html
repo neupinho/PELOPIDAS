@@ -1,0 +1,203 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Pelópidas • Mapa das linhas</title>
+    <meta
+      name="description"
+      content="Compare as linhas de Paulista com uma simulação independente para as obras do TI Pelópidas. Sem alterações confirmadas neste estudo."
+    />
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body>
+    <noscript>
+      <div style="padding: 24px; background: #fff0bd; color: #412b02">
+        Para usar o mapa interativo, baixe o arquivo HTML e abra no Chrome, Edge ou Firefox com
+        JavaScript ativado. A prévia de documentos pode bloquear o mapa.
+      </div>
+    </noscript>
+    <header>
+      <div class="brand">
+        <svg width="42" height="42" viewBox="0 0 42 42" fill="none">
+          <rect width="42" height="42" rx="13" fill="#1549cd" />
+          <path
+            d="M11 30V16a5 5 0 0 1 5-5h9a6 6 0 0 1 0 12h-5a4 4 0 0 0-4 4v3"
+            stroke="white"
+            stroke-width="3.3"
+          />
+          <circle cx="26" cy="30" r="3.5" fill="#a5f1bd" />
+        </svg>
+        <div>Pelópidas<small>Mapa das linhas</small></div>
+      </div>
+      <div class="actions">
+        <button id="about">Sobre o estudo</button>
+        <button id="share" class="white">
+          <svg
+            width="18"
+            height="18"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+          >
+            <circle cx="18" cy="5" r="3" />
+            <circle cx="6" cy="12" r="3" />
+            <circle cx="18" cy="19" r="3" />
+            <path d="M9 11l6-5M9 13l6 5" />
+          </svg>
+          Compartilhar
+        </button>
+      </div>
+    </header>
+    <div class="notice">
+      <b>ⓘ &nbsp;Simulação independente</b>
+      <span>
+        As mudanças não estão confirmadas. Antes de viajar, consulte o
+        <a href="https://virtual.granderecife.pe.gov.br/rumo/" target="_blank" rel="noopener">RUMO oficial</a>.
+      </span>
+    </div>
+    <main>
+      <aside>
+        <div class="finder">
+          <label for="q">Encontre sua linha</label>
+          <div class="input">
+            <svg
+              width="20"
+              height="20"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+            >
+              <circle cx="10" cy="10" r="7" />
+              <path d="M15 15l6 6" />
+            </svg>
+            <input id="q" placeholder="Número, bairro ou terminal" autocomplete="off" />
+            <button id="all" aria-label="Ver todas as linhas">⌄</button>
+          </div>
+          <div id="results" hidden></div>
+        </div>
+        <details class="feed">
+          <summary>GTFS de 14/12/2026 · consultar outro ZIP</summary>
+          <p id="feedInfo" role="status">
+            As 23 linhas já estão incluídas. Outro ZIP pode atualizar a camada atual. A leitura é
+            local e vale até fechar a página. Frota e viagens continuam com os dados do RUMO de
+            17/12/2026.
+          </p>
+          <input
+            id="feedFile"
+            type="file"
+            accept=".zip,application/zip"
+            aria-label="Selecionar arquivo GTFS"
+          />
+          <button hidden id="resetFeed">Remover GTFS</button>
+        </details>
+        <div id="panel"></div>
+      </aside>
+      <section id="map" aria-label="Mapa geográfico interativo dos corredores">
+        <div
+          id="canvas"
+          tabindex="0"
+          aria-label="Use as setas para mover o mapa e mais ou menos para ampliar ou reduzir"
+        >
+          <div id="localBase">
+            <svg id="fallback" width="100%" height="100%" preserveAspectRatio="none"></svg>
+            <div id="localLabels"></div>
+          </div>
+          <div id="tiles"></div>
+          <svg id="routes" width="100%" height="100%"></svg>
+          <div id="tags"></div>
+        </div>
+        <div class="modes">
+          <button data-mode="0">Atual</button>
+          <button data-mode="1">Simulado</button>
+          <button data-mode="2">Comparar</button>
+        </div>
+        <button id="change">Ampliar mudança</button>
+        <div class="layerbox">
+          <select id="baseLayer" aria-label="Camada do mapa">
+            <option value="auto">Ruas · CARTO</option>
+            <option value="osm">OpenStreetMap</option>
+            <option value="local">Rede GTFS</option>
+          </select>
+          <span id="layerStatus"></span>
+        </div>
+        <div class="zoom">
+          <button id="plus" aria-label="Ampliar">+</button>
+          <button id="minus" aria-label="Reduzir">−</button>
+          <button id="fit" aria-label="Enquadrar linha" title="Enquadrar linha">
+            <svg
+              width="19"
+              height="19"
+              viewBox="0 0 20 20"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+            >
+              <path d="M2 7V2h5m6 0h5v5m0 6v5h-5m-6 0H2v-5" />
+            </svg>
+          </button>
+        </div>
+        <div class="streetInfo">
+          <div id="legend"></div>
+          <span id="roadState" role="status"></span>
+          <button id="retry" hidden>Usar outro servidor</button>
+        </div>
+        <div class="scale" id="ruler"></div>
+        <div id="credit">
+          GTFS · Grande Recife ·
+          <a href="https://www.openstreetmap.org/fixthemap" target="_blank">Corrigir mapa</a> ·
+          <a href="https://www.openstreetmap.org/copyright" target="_blank">© OpenStreetMap</a> ·
+          <a href="https://carto.com/attributions" target="_blank">© CARTO</a>
+        </div>
+      </section>
+    </main>
+    <dialog>
+      <button id="close" aria-label="Fechar">×</button>
+      <h2>Sobre o estudo</h2>
+      <p>
+        Este mapa simula um possível fechamento do TI Pelópidas Silveira, em Paulista (PE), em
+        janeiro de 2027. A data, os desvios e os locais de embarque não foram confirmados. Este
+        projeto não representa o Grande Recife nem as operadoras.
+      </p>
+      <h3>Como ler o mapa</h3>
+      <p>
+        As linhas azuis usam os traçados do Grande Recife, versão v2026.12.14, com um sentido de
+        referência por linha. A 1906 tem duas opções e a 1952 usa a Avenida Brasil. Os desvios
+        verdes combinam trechos da rede e ligações estimadas. A base local mostra corredores de
+        ônibus, terminais e pontos de referência, sem representar todas as ruas. Os desvios
+        representam corredores, não o caminho exato de cada ônibus. A volta pode usar outras vias. A
+        opção OSRM calcula um trajeto alternativo com perfil de carro, enviando apenas os pontos de
+        referência da linha ao serviço. Para consultar sem internet, selecione Rede GTFS. Não use os
+        marcadores como pontos de embarque.
+      </p>
+      <p>
+        A simulação parte de três hipóteses locais sobre as linhas 1931, 1906 e 1909. As outras
+        mudanças são propostas deste estudo. O atendimento externo depende de autorização e
+        infraestrutura.
+      </p>
+      <h3>Fontes e data</h3>
+      <p>
+        Cadastro, frota e viagens de dias úteis consultados no
+        <a href="https://virtual.granderecife.pe.gov.br/rumo/itinerarios/" target="_blank">RUMO</a>
+        em 17/12/2026. Confira também os
+        <a href="https://www.granderecife.pe.gov.br/transporte/sistema-estrutural-integrado/terminais/" target="_blank">terminais do Grande Recife</a>.
+        Referências geográficas do OpenStreetMap, de paradas do Grande Recife, do
+        <a href="https://busmaps.com/" target="_blank">BusMaps</a> e do
+        <a href="https://seuhorario.com.br/" target="_blank">Seu Horário</a>. Sem atualização em
+        tempo real.
+      </p>
+    </dialog>
+    <div id="toast" role="status" hidden></div>
+    <script src="tracks.js"></script>
+    <script src="lines.js"></script>
+    <script src="recife.js"></script>
+    <script src="alignment.js"></script>
+    <script src="base.js"></script>
+    <script src="gtfs.js"></script>
+    <script src="roads.js"></script>
+    <script src="map.js"></script>
+    <script src="app.js"></script>
+  </body>
+</html>
