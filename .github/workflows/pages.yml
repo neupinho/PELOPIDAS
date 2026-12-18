@@ -21,16 +21,16 @@ jobs:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v6
         with:
           persist-credentials: false
-      - uses: actions/configure-pages@v5
+      - uses: actions/configure-pages@v6
       - name: Preparar apenas os arquivos públicos
         working-directory: Pelopidas-site
         run: |
           mkdir ../public
           cp index.html style.css tracks.js lines.js recife.js alignment.js base.js gtfs.js roads.js map.js app.js ../public/
-      - uses: actions/upload-pages-artifact@v4
+      - uses: actions/upload-pages-artifact@v5
         with:
           path: public
       - uses: actions/deploy-pages@v5
